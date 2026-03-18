@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animated Global Clock</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #0f172a; /* Deep dark blue */
+            color: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px;
+            margin: 0;
+        }
+
+        h1 { 
+            margin-bottom: 30px; 
+            color: #38bdf8;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        .clock-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            width: 100%;
+            max-width: 1100px;
+        }
+
+        /* 1. Base Card Styling */
+        .clock-card {
+            background: #1e293b;
+            padding: 30px;
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid #334155;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+            animation: slideUp 0.8s ease-out forwards;
+            opacity: 0; /* Start invisible for animation */
+        }
+
+        /* 2. Hover Animation */
+        .clock-card:hover {
+            transform: translateY(-10px);
+            border-color: #38bdf8;
+            box-shadow: 0 10px 30px rgba(56, 189, 248, 0.2);
+        }
+
+        .city-name { 
+            font-size: 1.1rem; 
+            letter-spacing: 1px;
+            color: #94a3b8;
+            text-transform: uppercase;
+        }
+
+        /* 3. Pulsing Time Text */
+        .time { 
+            font-size: 2.5rem; 
+            color: #38bdf8; 
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            text-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
+        }
+
+        .date { font-size: 1rem; color: #64748b; }
+
+        /* KEYFRAMES for Animations */
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Global Real-Time Dashboard</h1>
+    
+    <div class="clock-container" id="clock-grid"></div>
+
+    <script>
+        const locations = [
+            { city: "New York", zone: "America/New_York" },
+            { city: "London", zone: "Europe/London" },
+            { city: "Dubai", zone: "Asia/Dubai" },
+            { city: "New Delhi", zone: "Asia/Kolkata" },
+            { city: "Tokyo", zone: "Asia/Tokyo" },
+            { city: "Singapore", zone: "Asia/Singapore" }
+        ];
+
+        // Create cards once to avoid "flickering" during updates
+        function initClocks() {
+            const grid = document.getElementById('clock-grid');
+            locations.forEach((loc, index) => {
+                const card = document.createElement('div');
+                card.className = 'clock-card';
+                // Stagger the animation delay for each card
+                card.style.animationDelay = `${index * 0.1}s`; 
+                card.id = `card-${index}`;
+                grid.appendChild(card);
+            });
+        }
+
+        function updateClocks() {
+            locations.forEach((loc, index) => {
+                const card = document.getElementById(`card-${index}`);
+                const now = new Date();
+                
+                const timeStr = now.toLocaleTimeString('en-US', { 
+                    timeZone: loc.zone, 
+                    hour12: true, 
+                    hour: '2-digit', minute: '2-digit', second: '2-digit' 
+                });
+
+                const dateStr = now.toLocaleDateString('en-US', { 
+                    timeZone: loc.zone, 
+                    weekday: 'long', month: 'short', day: 'numeric' 
+                });
+
+                card.innerHTML = `
+                    <div class="city-name">${loc.city}</div>
+                    <div class="time">${timeStr}</div>
+                    <div class="date">${dateStr}</div>
+                `;
+            });
+        }
+
+        initClocks();
+        setInterval(updateClocks, 1000);
+        updateClocks();
+    </script>
+</body>
+</html>
